@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Bancos</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Sistema de Bancos</h1>
+        
+        <div id="message" class="message"></div>
+
+        <form id="bankForm">
+            <div class="form-group">
+                <label>Nombre del Banco *</label>
+                <input type="text" id="bankName" required placeholder="Ej: Banco Pichincha">
+            </div>
+
+            <div class="form-group">
+                <label>País *</label>
+                <input type="text" id="country" required placeholder="Ej: Ecuador">
+            </div>
+
+            <div class="form-group">
+                <label>Activos Totales (Millones USD) *</label>
+                <input type="number" id="totalAssets" required step="0.01" placeholder="Ej: 50000">
+            </div>
+
+            <div class="form-group">
+                <label>Año de Fundación *</label>
+                <input type="number" id="foundationYear" required min="1800" max="2025" placeholder="Ej: 1906">
+            </div>
+
+            <div class="form-group">
+                <label>Tasa de Interés (%) *</label>
+                <input type="number" id="interestRate" required step="0.01" max="100" placeholder="Ej: 4.5">
+            </div>
+
+            <button type="submit">Insertar Banco</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('bankForm').onsubmit = async function(e) {
+            e.preventDefault();
+
+            const datos = new FormData();
+            datos.append('bankName', document.getElementById('bankName').value);
+            datos.append('country', document.getElementById('country').value);
+            datos.append('totalAssets', document.getElementById('totalAssets').value);
+            datos.append('foundationYear', document.getElementById('foundationYear').value);
+            datos.append('interestRate', document.getElementById('interestRate').value);
+
+            try {
+                const response = await fetch('insert_bank.php', {
+                    method: 'POST',
+                    body: datos
+                });
+
+                const texto = await response.text();
+                console.log('Respuesta del servidor:', texto);
+                
+                const resultado = JSON.parse(texto);
+
+                if (resultado.success) {
+                    mostrarMensaje('Banco guardado exitosamente', 'success');
+                    setTimeout(() => {
+                        document.getElementById('bankForm').reset();
+                    }, 2000);
+                } else {
+                    mostrarMensaje('Error: ' + (resultado.error || 'No se pudo guardar'), 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('Error: ' + error.message, 'error');
+                console.error('Error completo:', error);
+            }
+        };
+
+        function mostrarMensaje(texto, tipo) {
+            const msg = document.getElementById('message');
+            msg.textContent = texto;
+            msg.className = 'message ' + tipo;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 5000);
+        }
+    </script>
+</body>
+</html>
